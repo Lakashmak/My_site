@@ -11,7 +11,10 @@ function main() {
 	programs.sort((a, b) => new Date(b.date) - new Date(a.date));
 	
 	var html = "";
-	for(let i = 0; i < 5 && i < programs.length; i++) html += get_html(programs[i]);
+	for(let i = 0, j = 0; j < 5 && i < programs.length; i++) if(programs[i].posted) {
+		html += get_html(programs[i]);
+		j++;
+	}
 	
 	progs.innerHTML = html;
 }

@@ -36,7 +36,7 @@ img.onload = () => {
 
     const link = document.createElement("link");
     link.rel = "icon";
-    link.type = 'image/jpeg';
+    link.type = 'image/png';
     //const link = document.getElementById("linkicon");
     link.href = c.toDataURL("image/png");
     document.head.appendChild(link);

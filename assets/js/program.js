@@ -34,15 +34,19 @@ function main() {
 		html += `        <div>`;
 		html += `            <p>создано: ${get_date(p.date)}</p>`;
 		html += `            <p>язык: ${get_language(p.language)}</p>`;
-		html += `            <p>платформа: ${p.platform}</p>`;
+		if(p.platform != "WEB")
+		    html += `        <p>платформа: ${p.platform}</p>`;
+		else
+			html += `        <p>тип: браузерное приложение</p>`;
 		if(p.platform != "WEB")
 		    html += `        <p>тип: ${get_type(p.type)}</p>`;
 		html += `            <p>категория: ${get_status(p.status)}</p>`;
 		if(p.exception)
 		    html += `        <p>(${p.exception})</p>`;
-		if(p.platform == "WEB")
-		    html += `        <a href="${p.link}">запустить</a><br>`;
-		else if(p.link)
+		if(p.platform == "WEB") { 
+			if(p.link)
+				html += `    <a href="${p.link}">запустить</a><br>`;
+		} else if(p.link)
 		    html += `        <a href="${p.link}">скачать</a><br>`;
 		if(p.github)
 		    html += `        <a href="${p.github}">ссылка на репозиторий</a><br>`;
