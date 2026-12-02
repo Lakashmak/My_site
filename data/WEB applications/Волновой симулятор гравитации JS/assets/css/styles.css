@@ -1,0 +1,104 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+	max-height: 100vh;
+}
+
+body {
+	margin: 0;
+	overscroll-behavior: none;
+	max-height: 100vh;
+	overflow: hidden;
+}
+
+canvas {
+	position: absolute;
+	top: 0;
+	left: 0;
+	flex-grow: 1;
+}
+
+.toolbar {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+}
+
+/*#button1 {
+	
+}
+
+#button3 {
+	position: absolute;
+	bottom: 0;
+	left: 50;
+}*/
+
+#menu {
+	position: absolute;
+	bottom: 0px;
+	left: 0;
+	width: 100%;
+	height: 200px;
+	background-color: #333333;
+	border: 5px solid #777777;
+	z-index: 2;
+	padding: 10px;
+	float: bottom;
+	transform: translateY(230px);
+	transition-property: all;
+	transition-duration: 0.3s;
+	display: flex;
+	flex-direction: column;
+}
+
+.menuToolbar {
+	flex-shrink: 0;
+	width: 100%;
+}
+
+#button4 {
+	margin-right: 5px;
+}
+
+.menuSlider {
+	/*display: inline-block;
+	float: top;*/
+	margin-top: 10px;
+	overflow: hidden;
+	flex-grow: 1;
+	width: 100%;
+	/*height: 100%;*/
+	/*background-color: #ff0000;*/
+	display: flex;
+	flex-direction: row;
+	flex-wrap: nowrap;
+}
+
+.slide {
+	display: inline-block;
+	float: left;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	-webkit-overflow-scrolling: touch;
+	transform: translateX(0px);
+	transition-property: all;
+	transition-duration: 0.3s;
+	border: 1px solid white;
+	flex-shrink: 0;
+}
+
+#groupBox1 {
+	background-color: #ff0000;
+}
+
+#groupBox2 {
+	background-color: #00ff00;
+}
+
+#groupBox3 {
+	background-color: #0000ff;
+}

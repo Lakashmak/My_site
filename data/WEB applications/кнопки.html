@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обработка кнопок</title>
+</head>
+<body>
+    <h1>Нажмите на кнопку</h1>
+    <button id="button1">Кнопка 1</button>
+    <button id="button2">Кнопка 2</button>
+
+    <script>
+        // Получаем элементы кнопок по их ID
+        const button1 = document.getElementById('button1');
+        const button2 = document.getElementById('button2');
+
+        // Функция для обработки нажатия кнопки 1
+        function handleButton1Click() {
+            alert('Вы нажали кнопку 1!');
+        }
+
+        // Функция для обработки нажатия кнопки 2
+        function handleButton2Click() {
+            alert('Вы нажали кнопку 2!');
+        }
+
+        // Привязываем обработчики событий к кнопкам
+        button1.addEventListener('click', handleButton1Click);
+        button2.addEventListener('click', handleButton2Click);
+
+    </script>
+</body>
+</html>

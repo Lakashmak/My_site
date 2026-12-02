@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script>
+        document.getElementById('drawing').addEventListener("mousemove", move1);
+        var x = 0;
+        var y = 0;
+        /*setInterval(
+            function draw()
+            {
+                var gr = document.getElementById('drawing').getContext('2d');
+                //gr.clearRect(0, 0, 930, 900);
+
+                
+                
+                //gr.fillStyle = "red"
+                //gr.fillRect(x, y, width, height);
+            }
+        , 1);*/
+
+        function move1()
+        {
+            var gr = document.getElementById('drawing').getContext('2d');
+            gr.beginPath();
+            var x1 = getCursorPosition(document.getElementById('drawing')).x
+            var y1 = getCursorPosition(document.getElementById('drawing')).y
+            gr.moveTo(x, y);
+            gr.lineTo(x1, y1);
+            x = x1;
+            y = y1;
+            gr.closePath();
+
+        }
+    </script>
+    <style type="text/css">
+        #drawing
+        {
+            border: 1px solid black;
+            display: block;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body onload="move1();">
+    <canvas id="drawing" width="930" height="900">Ошибка</canvas>
+</body>
+</html>

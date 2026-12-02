@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рисование линий на Canvas</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden; /* Убираем прокрутку страницы */
+        }
+        canvas {
+            background-color: #f0f0f0; /* Цвет фона канваса */
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="myCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('myCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Устанавливаем размеры канваса равными размерам окна
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        // Переменные для отслеживания состояния рисования
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        // Функция для начала рисования
+        function startDrawing(event) {
+            isDrawing = true;
+            const { clientX, clientY } = event.touches ? event.touches[0] : event; // Поддержка мобильных устройств
+            lastX = clientX;
+            lastY = clientY;
+        }
+
+        // Функция для рисования
+        function draw(event) {
+            if (!isDrawing) return;
+
+            const { clientX, clientY } = event.touches ? event.touches[0] : event; // Поддержка мобильных устройств
+
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY); // Перемещаемся к последней точке
+            ctx.lineTo(clientX, clientY); // Рисуем линию до текущей точки
+            ctx.strokeStyle = 'black'; // Цвет линии
+            ctx.lineWidth = 5; // Ширина линии
+            ctx.stroke(); // Отрисовываем линию
+
+            lastX = clientX; // Обновляем последние координаты
+            lastY = clientY;
+        }
+
+        // Функция для завершения рисования
+        function stopDrawing() {
+            isDrawing = false;
+            ctx.closePath();
+        }
+
+        // Обработчики событий для касаний и мыши
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDrawing);
+        
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseleave', stopDrawing);
+
+        // Устанавливаем размеры канваса при загрузке и изменении размера окна
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+    </script>
+</body>
+</html>

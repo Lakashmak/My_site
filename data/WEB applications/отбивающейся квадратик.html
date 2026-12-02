@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script>
+        var x = 50;
+        var y = 50;
+        var vx = 1;
+        var vy = 2;
+        var width = 500;
+        var height = 500;
+        setInterval(
+            function draw()
+            {
+                x += vx;
+                y += vy;
+                if (x >= 930 - width || x <= 0) vx *= -1;
+                if (y >= 900 - height || y <= 0) vy *= -1;
+                var gr = document.getElementById('drawing').getContext('2d');
+                gr.clearRect(0, 0, 930, 900);
+                gr.fillStyle = "red"
+                gr.fillRect(x, y, width, height);
+            }
+        , 1);
+    </script>
+    <style type="text/css">
+        #drawing
+        {
+            border: 1px solid black;
+            /*background: #ffe;*/
+            display: block;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body onload="draw();">
+    <canvas id="drawing" width="930" height="900">Ошибка</canvas>
+    <!-- <svg xmlns="http://www.w3.org/2000/svg"  >
+        <circle r="50" cx="250" cy="100" fill="red"/>
+
+    </svg> -->
+</body>
+</html>

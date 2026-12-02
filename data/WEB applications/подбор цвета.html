@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>подбор цвета</title>
+    <style>
+        body {
+            text-align: center;
+            object-position: center;
+        }
+        
+        p {
+            display: inline;
+        }
+        
+        input {
+            /*display: inline-block;*/
+        }
+    </style>
+</head>
+<body>
+    <canvas id="pictureBox1"></canvas>
+    <br><br>
+    <br><p id="label1">127 127 127</p>
+    <br><br>
+    <br><br><p>красный</p><input id="trackBar1" type="range" min="0" max="255" value="127">
+    <br><br><p>зелёный</p><input id="trackBar2" type="range" min="0" max="255" value="127">
+    <br><br><p>синий</p><input id="trackBar3" type="range" min="0" max="255" value="127">
+    <br><br>
+    <br><br><p>яркость</p><input id="trackBar4" type="range" min="0" max="765" value="381">
+    <br><br><p>насыщенность</p><input id="trackBar5" type="range" min="0" max="510" value="0">
+    <br><br><p>оттенок</p><input id="trackBar6" type="range" min="0" max="360" value="0">
+    
+    <script>
+        const pictureBox1 = document.getElementById('pictureBox1');
+        const label1 = document.getElementById('label1');
+        const trackBar1 = document.getElementById('trackBar1');
+        const trackBar2 = document.getElementById('trackBar2');
+        const trackBar3 = document.getElementById('trackBar3');
+        const trackBar4 = document.getElementById('trackBar4');
+        const trackBar5 = document.getElementById('trackBar5');
+        const trackBar6 = document.getElementById('trackBar6');
+        
+        trackBar1.addEventListener('input', () => { this.trackBar1_Scroll(); });
+        trackBar2.addEventListener('input', () => { this.trackBar1_Scroll(); });
+        trackBar3.addEventListener('input', () => { this.trackBar1_Scroll(); });
+        trackBar4.addEventListener('input', () => { this.trackBar6_Scroll(); });
+        trackBar5.addEventListener('input', () => { this.trackBar6_Scroll(); });
+        trackBar6.addEventListener('input', () => { this.trackBar6_Scroll(); });
+        
+        let R = 0.5;
+        let G = 0.5;
+        let B = 0.5;
+        
+        let L = 0;//R + B + G;
+        let S = 0;//Math.abs(R - G) + Math.abs(G - B) + Math.abs(B - R);
+        let H = 0;//Math.acos((R - G/2 - B/2)/255)/Math.PI*50;
+        
+        lsh();
+        
+        const bitmap = document.createElement('canvas');
+        bitmap.width = pictureBox1.width;
+        bitmap.height = pictureBox1.height;
+        gr = bitmap.getContext('2d');
+        Draw();
+        
+        function trackBar1_Scroll() {
+            R = trackBar1.value/255;
+            G = trackBar2.value/255;
+            B = trackBar3.value/255;
+            lsh();
+            Draw();
+        }
+        
+        /*function trackBar2_Scroll() {
+            G = trackBar2.value/255;
+            lsh();
+            Draw();
+        }
+        
+        function trackBar3_Scroll() {
+            B = trackBar3.value/255;
+            lsh();
+            Draw();
+        }*/
+        
+        function lsh() {
+            //b = R*1 + B*1 + G*1;
+            //s = Math.abs(R - G) + Math.abs(G - B) + Math.abs(B - R);
+            //h = Math.round(Math.acos((R - G/2 - B/2)/b*3)/Math.PI*50); if(B > G) h = 100 - h
+            
+            /*if(R > 1) R = 1;
+            if(G > 1) G = 1;
+            if(B > 1) B = 1;
+            if(R < 0) R = 0;
+            if(G < 0) G = 0;
+            if(B < 0) B = 0;*/
+            
+            L = (R*1 + G*1 + B*1) / 3;
+            S = Math.sqrt(R*R + G*G + B*B - G*B - R*B - R*G);
+            if(S != 0) H = Math.acos((R - (G*1 + B*1)/2)/S)/2/Math.PI; else H = 0; if(G < B) H = 1 - H;
+            
+            trackBar4.value = Math.round(L*765);
+            trackBar5.value = Math.round(S*510);
+            trackBar6.value = Math.round(H*360);
+        }
+        
+        /*function trackBar4_Scroll() {
+            L = trackBar4.value/765;
+            /*let b1 = R*1 + B*1 + G*1;
+            R = Math.round(R * b / b1);
+            G = Math.round(G * b / b1);
+            B = Math.round(B * b / b1);
+            if(b1 == 0) R = G = B = 1;/
+            RGB();
+            //lsh();
+            Draw();
+        }
+        
+        function trackBar5_Scroll() {
+            S = trackBar5.value/510;
+            /*let M = R/3 + B/3 + G/3;
+            let s1 = Math.abs(R - G) + Math.abs(G - B) + Math.abs(B - R);
+            R = Math.round((R-M) / s1 * s + M);
+            G = Math.round((G-M) / s1 * s + M);
+            B = Math.round((B-M) / s1 * s + M);
+            if(s1 == 0) R = G = B = M;
+            if(s1 == 0) R += 1;/
+            RGB();
+            //lsh();
+            Draw();
+        }*/
+        
+        function trackBar6_Scroll() {
+            L = trackBar4.value/765;
+            S = trackBar5.value/510;
+            H = trackBar6.value/360;
+            RGB();
+            //lsh();
+            Draw();
+        }
+        
+        function RGB() {
+            R = L*1 + 2*S*Math.cos(H*2*Math.PI)/3;
+            G = L - S*Math.cos(H*2*Math.PI)/3 + S*Math.sin(H*2*Math.PI)/Math.sqrt(3);
+            B = L - S*Math.cos(H*2*Math.PI)/3 - S*Math.sin(H*2*Math.PI)/Math.sqrt(3);
+            
+            /*if(R > 1) R = 1;
+            if(G > 1) G = 1;
+            if(B > 1) B = 1;
+            if(R < 0) R = 0;
+            if(G < 0) G = 0;
+            if(B < 0) B = 0;*/
+            
+            trackBar1.value = Math.round(R*255);
+            trackBar2.value = Math.round(G*255);
+            trackBar3.value = Math.round(B*255);
+        }
+        
+        function Draw() {
+            if(R > 1 || R < 0 || G > 1 || G < 0 || B > 1 || B < 0) {
+                gr.fillStyle = `rgb(${127}, ${127}, ${127})`;
+                gr.fillRect(0, 0, pictureBox1.width, pictureBox1.height);
+                gr.fillStyle = `rgb(${R*255}, ${G*255}, ${B*255})`;
+                gr.fillRect(10, 10, pictureBox1.width-20, pictureBox1.height-20);
+            } else {
+                gr.fillStyle = `rgb(${R*255}, ${G*255}, ${B*255})`;
+                gr.fillRect(0, 0, pictureBox1.width, pictureBox1.height);
+            }
+            
+            label1.textContent = Math.round(R*255) + " " + Math.round(G*255) + " " + Math.round(B*255) + " | " + Math.round(L*765) + " " + Math.round(S*510) + " " + Math.round(H*360);
+            
+            const ctx = pictureBox1.getContext('2d');
+            ctx.drawImage(bitmap, 0, 0, pictureBox1.width, pictureBox1.height, 0, 0, pictureBox1.width, pictureBox1.height);
+        }
+    </script>
+</body>
+</html>

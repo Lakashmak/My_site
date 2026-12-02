@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Итеративная модель</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  #output { white-space: pre-line; border: 1px solid #ccc; padding: 10px; margin-top: 10px; height: 200px; overflow-y: auto; }
+  button { font-size: 16px; padding: 8px 16px; }
+</style>
+</head>
+<body>
+
+<h2>Итеративная модель перераспределения</h2>
+<button id="stepBtn">Следующий шаг</button>
+<div id="output"></div>
+
+<script>
+let quantity = [50, 50, 0];
+
+const desire = [
+  [0.02, 0.98, 0],
+  [0.98, 0.02, 0],
+  [0, 0, 0],
+];
+
+const results = [
+  [[1, 0, 0], [0.5, 0.5, 0], [0, 1, 0]],
+  [[0.5, 0.5, 0], [0.25, 0.5, 0.25], [0, 0.5, 0.5]],
+  [[0, 1, 0], [0, 0.5, 0.5], [0, 0, 1]],
+];
+
+const output = document.getElementById("output");
+const stepBtn = document.getElementById("stepBtn");
+
+function min(a, b) {
+  return a < b ? a : b;
+}
+
+function iteration() {
+  const disites = [
+    [desire[0][0]*quantity[0], desire[0][1]*quantity[0], desire[0][2]*quantity[0]],
+    [desire[1][0]*quantity[1], desire[1][1]*quantity[1], desire[1][2]*quantity[1]],
+    [desire[2][0]*quantity[2], desire[2][1]*quantity[2], desire[2][2]*quantity[2]],
+  ];
+
+  let pairs = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+  ];
+
+  for(let i = 0; i <= 2; i++) {
+    for(let j = 0; j <= 2; j++) {
+      pairs[i][j] = min(disites[i][j], disites[j][i]);
+    }
+  }
+
+  let quantity2 = [0, 0, 0];
+  for(let i = 0; i <= 2; i++) {
+    for(let j = 0; j <= 2; j++) {
+      quantity2[0] += pairs[i][j] * results[i][j][0];
+      quantity2[1] += pairs[i][j] * results[i][j][1];
+      quantity2[2] += pairs[i][j] * results[i][j][2];
+    }
+  }
+
+  let total = quantity2[0] + quantity2[1] + quantity2[2];
+  quantity2[0] /= total / 100;
+  quantity2[1] /= total / 100;
+  quantity2[2] /= total / 100;
+
+  quantity = quantity2;
+}
+
+function updateOutput() {
+  output.textContent += quantity.map(x => x.toFixed(2)).join(" ") + "\n";
+  output.scrollTop = output.scrollHeight;
+}
+
+// Инициализируем вывод начальным состоянием
+updateOutput();
+
+stepBtn.onclick = () => {
+  iteration();
+  updateOutput();
+};
+</script>
+
+</body>
+</html>

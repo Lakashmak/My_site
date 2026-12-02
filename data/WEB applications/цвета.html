@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Цвета</title>
+    <style>
+        body {
+            padding: 50px;
+        }
+        
+        div {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 30px;
+            border: 2px solid black;
+            vertical-align: middle;
+            margin-right: 5px;
+            text-align: center;
+            font-size: 20pt;
+        }
+        
+        p {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div style="background-color: #ffbf00">1</div><p>#ffbf00</p><br>
+    <div style="background-color: #ff7f00">2</div><p>#ff7f00</p><br>
+    <div style="background-color: #3f3f3f">3</div><p>#3f3f3f</p><br>
+    <div style="background-color: #7f7f7f">4</div><p>#7f7f7f</p><br>
+    <div style="background-color: #1f1f1f">5</div><p>#1f1f1f</p><br>
+    <script>
+        document.querySelectorAll('body > div').forEach(el => {
+            console.log(el.style.backgroundColor);
+            const rgb = el.style.backgroundColor.match(/\d+/g);
+            if(parseInt(rgb[0]) + parseInt(rgb[1]) + parseInt(rgb[2]) < 256) el.style.color = 'white';
+        });
+    </script>
+</body>
+</html>

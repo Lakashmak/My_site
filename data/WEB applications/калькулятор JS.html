@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Пространство функций</title>
+    <!-- <link rel="stylesheet" href="style.css"> -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0; /* Цвет фона страницы */
+            margin: 0;
+            overscroll-behavior: none;
+        }
+
+        .container {
+            display: flex; /* Используем flexbox для размещения элементов */
+        }
+
+        .controls {
+            position: absolute;
+            width: 350px; /* Ширина панели управления */
+            padding: 15px;
+            /*background-color: #ffffff; /* Цвет фона панели */
+            /*border-right: 2px solid #ccc; /* Разделительная линия */
+            z-index: 1;
+        }
+
+        .controls > input,
+        .controls > textarea,
+        .controls > button {
+            width: 100%; /* Ширина элементов управления на всю ширину панели */
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="controls">
+            <textarea id="richTextBox1" rows="4" cols="30">ln(-0.1)*90!</textarea><br>
+            <button id="button1">Вычислить</button><br>
+            <input type="text" id="textBox1" value="">
+        </div>
+    </div>
+
+    <!-- <script src="main.js"></script> -->
+    <script>
+        class Complex {
+            constructor(Re, Im) {
+                if (arguments.length === 1 && typeof Re === 'object') { // Если передан объект Complex
+                    this.Re = Re.Re;
+                    this.Im = Re.Im;
+                } else if (arguments.length === 2) { // Если переданы два числа
+                    this.Re = Re;
+                    this.Im = Im;
+                } else if (arguments.length === 1 && typeof Re === 'number') { // Если передано одно число
+                    this.Re = Re;
+                    this.Im = 0;
+                } else {
+                    throw new Error('Invalid arguments');
+                }
+            }
+
+            Round() { return new Complex(Math.round(this.Re), Math.round(this.Im)); } 
+            static Round(a) {
+                if(typeof a == "number") {
+                    return Math.round(a);
+                } else if (a instanceof Complex) {
+                    return new Complex(Math.round(a.Re), Math.round(a.Im));
+                }
+            }
+
+            Uround() { return new Complex(Math.ceil(this.Re), Math.ceil(this.Im)); }
+            static Uround(a) {
+                if(typeof a == "number") {
+                    return Math.ceil(a);
+                } else if (a instanceof Complex) {
+                    return new Complex(Math.ceil(a.Re), Math.ceil(a.Im));
+                }
+            }
+
+            Dround() { return new Complex(Math.floor(this.Re), Math.floor(this.Im)); }
+            static Dround(a) {
+                if(typeof a == "number") {
+                    return Math.floor(a);
+                } else if (a instanceof Complex) {
+                    return new Complex(Math.floor(a.Re), Math.floor(a.Im));
+                }
+            }
+
+            Abs() { return Math.sqrt(this.Re * this.Re + this.Im * this.Im); }
+            static Abs(a) { // |z| модуль (абсолютное значение)
+                if (typeof a === 'number') {
+                    return Math.abs(a);
+                } else if (a instanceof Complex) {
+                    return Math.sqrt(a.Re * a.Re + a.Im * a.Im);
+                }
+                throw new Error('Invalid argument');
+            }
+
+            Sign() { // sign(z) направление
+                if (this.Re === 0 && this.Im === 0) return new Complex(1);
+                else return new Complex(this.Re, this.Im).Div(new Complex(this.Re, this.Im).Abs());
+            }
+
+            static Sign(a) { // sign(z) направление
+                if (typeof a === 'number') {
+                    return a === 0 ? 1 : Math.sign(a);
+                } else if (a instanceof Complex) {
+                    if (a.Re === 0 && a.Im === 0) return new Complex(1);
+                    else return a.Div(a.Abs());
+                }
+                throw new Error('Invalid argument');
+            }
+
+            Conj() { // conj(z) комплексносопряжённое (Re(z) - Im(z))
+                return new Complex(this.Re, -this.Im);
+            }
+
+            static Conj(a) { // conj(z) комплексносопряжённое (Re(z) - Im(z))
+                if (typeof a === 'number') {
+                    return new Complex(a);
+                } else if (a instanceof Complex) {
+                    return new Complex(a.Re, -a.Im);
+                }
+                throw new Error('Invalid argument');
+            }
+
+            Sum(b) { // + сложение
+                if (typeof b === 'number') {
+                    return new Complex((this.Re + b), this.Im);
+                } else if (b instanceof Complex) {
+                    return new Complex((this.Re + b.Re), (this.Im + b.Im));
+                }
+                throw new Error('Invalid argument');
+            }
+
+            static Sum(a, b) { // + сложение
+                if (typeof a === 'number' && typeof b === 'number') {
+                    return a + b;
+                } else if (a instanceof Complex && typeof b === 'number') {
+                    return new Complex((a.Re + b), a.Im);
+                } else if (typeof a === 'number' && b instanceof Complex) {
+                    return new Complex((a + b.Re), b.Im);
+                } else if (a instanceof Complex && b instanceof Complex) {
+                    return new Complex((a.Re + b.Re), (a.Im + b.Im));
+                }
+                throw new Error('Invalid arguments');
+            }
+
+            Sub(b) { // - вычитание
+                if (typeof b === 'number') {
+                    return new Complex((this.Re - b), this.Im);
+                } else if (b instanceof Complex) {
+                    return new Complex((this.Re - b.Re), (this.Im - b.Im));
+                }
+                throw new Error('Invalid argument');
+            }
+
+            static Sub(a, b) { // - вычитание
+                if (typeof a === 'number' && typeof b === 'number') {
+                    return a - b;
+                } else if (a instanceof Complex && typeof b === 'number') {
+                    return new Complex((a.Re - b), a.Im);
+                } else if (typeof a === 'number' && b instanceof Complex) {
+                    return new Complex((a - b.Re), -b.Im);
+                } else if (a instanceof Complex && b instanceof Complex) {
+                    return new Complex((a.Re - b.Re), (a.Im - b.Im));
+                }
+                throw new Error('Invalid arguments');
+            }
+
+            Mul(b) { // * умножение
+                if (typeof b === 'number') {
+                    return new Complex((this.Re * b), (this.Im * b));
+                } else if (b instanceof Complex) {
+                    return new Complex((this.Re * b.Re - this.Im * b.Im), (this.Re * b.Im + this.Im * b.Re));
+                }
+                throw new Error('Invalid argument');
+            }
+            
+            static Mul(a, b) { // * умножение
+                if (typeof a === 'number' && typeof b === 'number') {
+                    return a * b;
+                } else if (a instanceof Complex && typeof b === 'number') {
+                    return new Complex((a.Re * b), (a.Im * b));
+                } else if (typeof a === 'number' && b instanceof Complex) {
+                    return new Complex((a * b.Re), (a * b.Im));
+                } else if (a instanceof Complex && b instanceof Complex) {
+                    return new Complex((a.Re * b.Re - a.Im * b.Im), (a.Re * b.Im + a.Im * b.Re));
+                }
+                throw new Error('Invalid arguments');
+            }
+
+            Div(b) { // / деление
+                if (typeof b === 'number') {
+                    return new Complex((this.Re / b), (this.Im / b));
+                } else if (b instanceof Complex) {
+                    const c = this.Mul(b.Conj());
+                    const denominator = (b.Re * b.Re + b.Im * b.Im);
+                    return new Complex((c.Re / denominator), (c.Im / denominator));
+                }
+                throw new Error('Invalid argument');
+            }
+
+            static Div(a, b) { // / деление
+                if (typeof a === 'number' && typeof b === 'number') {
+                    return a / b;
+                } else if (a instanceof Complex && typeof b === 'number') {
+                    return new Complex((a.Re / b), (a.Im / b));
+                } else if (typeof a === 'number' && b instanceof Complex) {
+                    const c = a * b.Conj();
+                    const denominator = (b.Re * b.Re + b.Im * b.Im);
+                    return new Complex((c / denominator), 0); // Упрощаем для случая с числом
+                } else if (a instanceof Complex && b instanceof Complex) {
+                    const c = a.Mul(b.Conj());
+                    const denominator = (b.Re * b.Re + b.Im * b.Im);
+                    return new Complex((c.Re / denominator), (c.Im / denominator));
+                }
+                throw new Error('Invalid arguments');
+            }
+
+            Mod(b) { return this.Sub(Complex.Dround(this.Div(b)).Mul(b)); }
+            static Mod(a, b) {
+                if(typeof a == "number" && typeof b == "number") {
+                    return a % b;
+                } else if (a instanceof Complex || b instanceof Complex ) {
+                    return a.Sub(Complex.Dround(a.Div(b)).Mul(b));
+                }
+            }
+
+            Gmod(b) { return this.Sub(Complex.Round(this.Div(b)).Mul(b)); }
+            static Gmod(a, b) { return Complex.Sub(a, Complex.Round(Complex.Div(a, b)).Mul(b)); }
+
+            Gcd(b) { var a = new Complex(this.Re, this.Im); return Complex.Gcd(a, b); }
+            static Gcd(a, b) {
+                if(Complex.Abs(a) == 0 && Complex.Abs(b) == 0) return new Complex(0);
+                if(Complex.Abs(a) == 0) return b;
+                if(Complex.Abs(b) == 0) return a;
+                var c1, c2;
+                if(a.Abs() >= b.Abs()) { c1 = a; c2 = b; }
+                else { c1 = b; c2 = a; }
+                var c3 = c1.Mod(c2);
+                for (let i = 0; c3.Abs() > 0.00001 && i < 1000; i++) {
+                    c1 = c2; 
+                    c2 = c3; 
+                    c3 = c1.Mod(c2);
+                }
+                return new Complex(c2);
+            }
+
+            Lcm(b) { var a = new Complex(this.Re, this.Im); return Complex.Lcm(a, b); }
+            static Lcm(a, b) { return a.Mul(b).Div(a.Gcd(b)); }
+
+            Arg() { // угол направления числа
+                return Math.acos(this.Sign().Re) * Complex.Sign(Math.asin(this.Sign().Im));
+            }
+
+            static Arg(a) { // угол направления числа
+                if(typeof a == "number") 
+                    return Math.acos(Complex.Sign(a));
+                else 
+                    return Math.acos(Complex.Sign(a).Re) * Complex.Sign(Math.asin(Complex.Sign(a).Im)); 
+            }
+
+            Drct() { // числовое направление угла
+                return Complex.Sum(this.Cos(), Complex.Mul(this.Sin(), new Complex(0, 1)));
+            }
+
+            static Drct(a) { // числовое направление угла
+                if(typeof a == "number") 
+                    return new Complex(Math.cos(a), Math.sin(a));
+                else 
+                return Complex.Sum(Complex.Cos(a), Complex.Mul(Complex.Sin(a), new Complex(0, 1)));
+            }
+
+            Exp(b) { // ^ возведение в степень через предел
+                const d = 4.8;
+                if (Number.isInteger(Number(b))) { // ^ возведение в степень через предел
+                    const a = new Complex(this.Re, this.Im);
+                    var c = new Complex(1);
+                    if (b >= 0) for (var i = 0; i < b; i++) c = c.Mul(a);
+                    else for (var i = 0; i < -b; i++) c = c.Div(a);
+                    return c;
+                } else if (typeof b == "number") { // ^ возведение в степень через предел
+                    const a = new Complex(this.Re, this.Im);
+                    const c1 = Complex.Mul(Math.pow(Complex.Abs(a), Math.pow(0.1, d)), Complex.Drct(Complex.Arg(a) * Math.pow(0.1, d)));
+                    const c2 = Complex.Sum(1, Complex.Mul(b, Complex.Sub(c1, 1)));
+                    const c3 = Complex.Mul(Math.pow(Complex.Abs(c2), Math.pow(10, d)), Complex.Drct(Complex.Arg(c2) * Math.pow(10, d)));
+                    return c3;
+                } else if (b instanceof Complex) { // ^ возведение в степень через предел
+                    const a = new Complex(this.Re, this.Im);
+                    const c1 = Complex.Mul(Math.pow(Complex.Abs(a), Math.pow(0.1, d)), Complex.Drct(Complex.Arg(a) * Math.pow(0.1, d)));
+                    const c2 = Complex.Sum(1, Complex.Mul(b, Complex.Sub(c1, 1)));
+                    const c3 = Complex.Mul(Math.pow(Complex.Abs(c2), Math.pow(10, d)), Complex.Drct(Complex.Arg(c2) * Math.pow(10, d)));
+                    return c3;
+                }
+            }
+
+            static Exp(a, b) {
+                const d = 4.8;
+                if (a instanceof Complex && isInteger(b)) { // ^ возведение в степень через предел
+                    var c = new Complex(1);
+                    if (b >= 0) for (var i = 0; i < b; i++) c = c.Mul(a);
+                    else for (var i = 0; i < -b; i++) c = c.Div(a);
+                    return c;
+                } else if (typeof a == "number" && typeof b == "number") { // ^ возведение в степень через предел
+                    const c1 = Complex.Mul(Math.pow(Complex.Abs(a), Math.pow(0.1, d)), Complex.Drct(Complex.Arg(new Complex(a)) * Math.pow(0.1, d)));
+                    const c2 = Complex.Sum(1, Complex.Mul(b, Complex.Sub(c1, 1)));
+                    const c3 = Complex.Mul(Math.pow(Complex.Abs(c2), Math.pow(10, d)), Complex.Drct(Complex.Arg(c2) * Math.pow(10, d)));
+                    return c3;
+                } else if (typeof a == "number" && b instanceof Complex) { // ^ возведение в степень через предел
+                    const c1 = Complex.Mul(Math.pow(Complex.Abs(a), Math.pow(0.1, d)), Complex.Drct(Complex.Arg(new Complex(a)) * Math.pow(0.1, d)));
+                    const c2 = Complex.Sum(1, Complex.Mul(b, Complex.Sub(c1, 1)));
+                    const c3 = Complex.Mul(Math.pow(Complex.Abs(c2), Math.pow(10, d)), Complex.Drct(Complex.Arg(c2) * Math.pow(10, d)));
+                    return c3;
+                } else if (a instanceof Complex && typeof b == "number") { // ^ возведение в степень через предел
+                    const c1 = Complex.Mul(Math.pow(Complex.Abs(a), Math.pow(0.1, d)), Complex.Drct(Complex.Arg(a) * Math.pow(0.1, d)));
+                    const c2 = Complex.Sum(1, Complex.Mul(b, Complex.Sub(c1, 1)));
+                    const c3 = Complex.Mul(Math.pow(Complex.Abs(c2), Math.pow(10, d)), Complex.Drct(Complex.Arg(c2) * Math.pow(10, d)));
+                    return c3;
+                } else if (a instanceof Complex && b instanceof Complex) {// ^ возведение в степень через предел
+                    const c1 = Complex.Mul(Math.pow(Complex.Abs(a), Math.pow(0.1, d)), Complex.Drct(Complex.Arg(a) * Math.pow(0.1, d)));
+                    const c2 = Complex.Sum(1, Complex.Mul(b, Complex.Sub(c1, 1)));
+                    const c3 = Complex.Mul(Math.pow(Complex.Abs(c2), Math.pow(10, d)), Complex.Drct(Complex.Arg(c2) * Math.pow(10, d)));
+                    return c3;
+                }
+            }
+
+            Pow(b) { // ^ возведение в степень
+                if (typeof b == "number") { // ^ возведение в степень
+                    const c1 = Math.pow(this.Abs(), b);
+                    const c2 = Complex.Drct(this.Arg() * b);
+                    return Complex.Mul(c1, c2);
+                } else if (b instanceof Complex) { // ^ возведение в степень
+                    const c1 = Math.pow(this.Abs(), b.Re);
+                    const c2 = Complex.Drct(this.Arg() * b.Re);
+                    const c3 = Complex.Drct(Math.log(this.Abs()) * b.Im);
+                    const c4 = Math.pow(Math.E, -b.Im * this.Arg());
+                    if (this.Re == 0 && this.Im == 0) return new Complex(0);
+                    else return Complex.Mul(Complex.Mul(c1, c2), Complex.Mul(c3, c4));
+                }
+            }
+            
+            static Pow(a, b) { // ^ возведение в степень
+                if (typeof a == "number" && typeof b == "number") { // ^ возведение в степень
+                    const c1 = Math.pow(Complex.Abs(a), b);
+                    const c2 = Complex.Drct(Complex.Arg(a) * b);
+                    return Complex.Mul(c1, c2);
+                } else if (typeof a == "number" && b instanceof Complex) { // ^ возведение в степень
+                    const c1 = Math.pow(a, b.Re);
+                    const c2 = Complex.Drct(Complex.Arg(a) * b.Re);
+                    const c3 = Complex.Drct(Math.log(Complex.Abs(a)) * b.Im);
+                    const c4 = Math.pow(Math.E, -(b.Im) * Complex.Arg(a));
+                    if (a == 0) return new Complex(0);
+                    else return Complex.Mul(Complex.Mul(c1, c2), Complex.Mul(c3, c4));
+                } else if (a instanceof Complex && typeof b == "number") { // ^ возведение в степень
+                    const c1 = Math.pow(a.Abs(), b);
+                    const c2 = Complex.Drct(a.Arg() * b);
+                    return Complex.Mul(c1, c2);
+                } else if (a instanceof Complex && b instanceof Complex) { // ^ возведение в степень
+                    const c1 = Math.pow(a.Abs(), b.Re);
+                    const c2 = Complex.Drct(a.Arg() * b.Re);
+                    const c3 = Complex.Drct(Math.log(a.Abs()) * b.Im);
+                    const c4 = Math.pow(Math.E, -b.Im * a.Arg());
+                    if (a.Re == 0 && a.Im == 0) return new Complex(0);
+                    else return Complex.Mul(Complex.Mul(c1, c2), Complex.Mul(c3, c4));
+                }
+            }
+            
+            Ln() { // ln() натуральный логарифм через предел
+                // const d = 4.8;
+                // const c1 = Complex.Mul(Math.pow(this.Abs(), Math.pow(0.1, d)), Complex.Drct(this.Arg() * Math.pow(0.1, d)));
+                // const c2 = Complex.Mul(Math.pow(10, d), Complex.Sub(c1, 1));
+                return new Complex(Math.log(this.Abs()), this.Arg());
+            }
+
+            static Ln(a) {
+                // const d = 4.8;
+                // if (typeof a == "number") { // ln() натуральный логарифм через предел
+                //     return new Complex(Math.log(a));
+                // } else if (a instanceof Complex) { // ln() натуральный логарифм через предел
+                //     const c1 = Complex.Mul(Math.pow(Complex.Abs(a), Math.pow(0.1, d)), Complex.Drct(Complex.Arg(a) * Math.pow(0.1, d)));
+                //     const c2 = Complex.Mul(Math.pow(10, d), Complex.Sub(c1, 1));
+                //     return c2;
+                // }
+                return new Complex(Math.log(Complex.Abs(a)), Complex.Arg(a));
+            }
+
+            Log(a){ // log() логарифм
+                return Complex.Div(this.Ln(), Complex.Ln(a));
+            }
+
+            static Log(a, b) { // log() логарифм
+                return Complex.Div(Complex.Ln(b), Complex.Ln(a));
+            }
+
+            Sh() { return Complex.Div(Complex.Sub(Complex.Pow(Math.E, this), Complex.Pow(Math.E, this.Mul(new Complex(-1, 0)))), 2); }
+            static Sh(a) {// sin() синус
+                if (typeof a == "number") { // sin() синус
+                    return new Complex(Math.sinh(a));
+                } else if (a instanceof Complex) { // sin() синус
+                    return Complex.Div(Complex.Sub(Complex.Pow(Math.E, a), Complex.Pow(Math.E, Complex.Mul(a, new Complex(-1, 0)))), 2);
+                }
+            }
+            
+            Ch() { return Complex.Div(Complex.Sum(Complex.Pow(Math.E, this), Complex.Pow(Math.E, this.Mul(new Complex(-1, 0)))), 2); }
+            static Ch(a) { // cos() косинус
+                if (typeof a == "number") { // cos() косинус
+                    return new Complex(Math.cosh(a));
+                } else if (a instanceof Complex) {// cos() косинус
+                    return Complex.Div(Complex.Sum(Complex.Pow(Math.E, a), Complex.Pow(Math.E, Complex.Mul(a, new Complex(-1, 0)))), 2);
+                }
+            }
+        
+            Th() { return Complex.Div(this.Sh(), this.Ch()); }
+            static Th(a) { // tg() тангенс
+                if (typeof a == "number") { // tg() тангенс
+                    return new Complex(Math.tanh(a));
+                } else if (a instanceof Complex) { // tg() тангенс
+                    return Complex.Div(Complex.Sh(a), Complex.Ch(a));
+                }
+            }
+            
+            Sin() { // sin() синус
+                return Complex.Div(Complex.Sub(Complex.Pow(Math.E, this.Mul(new Complex(0, 1))), Complex.Pow(Math.E, this.Mul(new Complex(0, -1)))), new Complex(0, 2));
+            }
+            static Sin(a) {// sin() синус
+                if (typeof a == "number") { // sin() синус
+                    return new Complex(Math.sin(a));
+                } else if (a instanceof Complex) { // sin() синус
+                    return Complex.Div(Complex.Sub(Complex.Pow(Math.E, Complex.Mul(a, new Complex(0, 1))), Complex.Pow(Math.E, Complex.Mul(a, new Complex(0, -1)))), new Complex(0, 2));
+                }
+            }
+            
+            Cos() { // cos() косинус
+                return Complex.Div(Complex.Sum(Complex.Pow(Math.E, this.Mul(new Complex(0, 1))), Complex.Pow(Math.E, this.Mul(new Complex(0, -1)))), 2);
+            }
+            static Cos(a) { // cos() косинус
+                if (typeof a == "number") { // cos() косинус
+                    return new Complex(Math.cos(a));
+                } else if (a instanceof Complex) {// cos() косинус
+                    return Complex.Div(Complex.Sum(Complex.Pow(Math.E, Complex.Mul(a, new Complex(0, 1))), Complex.Pow(Math.E, Complex.Mul(a, new Complex(0, -1)))), 2);
+                }
+            }
+        
+            Tan() { return Complex.Div(this.Sin(), this.Cos()); }
+            static Tan(a) { // tg() тангенс
+                if (typeof a == "number") { // tg() тангенс
+                    return new Complex(Math.tan(a));
+                } else if (a instanceof Complex) { // tg() тангенс
+                    return Complex.Div(Complex.Sin(a), Complex.Cos(a));
+                }
+            }
+
+            Ash() { return Complex.Ln(this.Sum(Complex.Pow(this.Pow(2).Sum(1), 0.5))); }
+            static Ash(a) {// sin() синус
+                if (typeof a == "number") { // sin() синус
+                    return new Complex(Math.asinh(a));
+                } else if (a instanceof Complex) { // sin() синус
+                    return Complex.Ln(Complex.Sum(a, Complex.Pow(Complex.Pow(a, 2).Sum(1), 0.5)));
+                }
+            }
+            
+            Ach() {  return Complex.Ln(this.Sum(Complex.Pow(this.Pow(2).Sub(1), 0.5))).Mul(this.Sign()).Mul(this.Sum(1).Sign()); }
+            static Ach(a) { // cos() косинус
+                if (typeof a == "number") { // cos() косинус
+                    return new Complex(Math.acosh(a));
+                } else if (a instanceof Complex) {// cos() косинус
+                    return Complex.Ln(Complex.Sum(a, Complex.Pow(Complex.Pow(a, 2).Sub(1), 0.5))).Mul(a.Sign()).Mul(a.Sum(1).Sign());
+                }
+            }
+        
+            Ath() { return this.Sub(1).Mul(-1).Ln().Sub(this.Sum(1).Ln()).Div(-2); }
+            static Ath(a) { // tg() тангенс
+                if (typeof a == "number") { // tg() тангенс
+                    return new Complex(Math.atanh(a));
+                } else if (a instanceof Complex) { // tg() тангенс
+                    return Sub(1, a).Ln().Sub(Sum(1, a).Ln()).Div(-2);
+                }
+            }
+
+            Asin() { return this.Mul(new Complex(0, 1)).Ash().Div(new Complex(0, 1)); }
+            static Asin(a) {// sin() синус
+                if (typeof a == "number") { // sin() синус
+                    return new Complex(Math.asin(a));
+                } else if (a instanceof Complex) { // sin() синус
+                    return a.Mul(new Complex(0, 1)).Ash().Div(new Complex(0, 1));
+                }
+            }
+            
+            Acos() { return this.Ach().Div(new Complex(0, 1)); }
+            static Acos(a) { // cos() косинус
+                if (typeof a == "number") { // cos() косинус
+                    return new Complex(Math.acos(a));
+                } else if (a instanceof Complex) {// cos() косинус
+                    return a.Mul(new Complex(0, 1)).Ach().Div(new Complex(0, 1));
+                }
+            }
+        
+            Atan() { return this.Mul(new Complex(0, 1)).Ath().Div(new Complex(0, 1)); }
+            static Atan(a) { // tg() тангенс
+                if (typeof a == "number") { // tg() тангенс
+                    return new Complex(Math.atan(a));
+                } else if (a instanceof Complex) { // tg() тангенс
+                    return a.Mul(new Complex(0, 1)).Ath().Div(new Complex(0, 1));
+                }
+            }
+
+            static Fct(a) { return new Complex(a).Fct(); }
+            Fct() { //y = x^(t-1)*e^(-x)
+                const d = 0.001; var result = new Complex(0); var z = new Complex(Complex.Mod(new Complex(this.Re), 1).Re, this.Im);
+                //for(let n = d; n <= 1; n += d) result = Complex.Sub(0, Complex.Ln(n)).Pow(z).Mul(d).Sum(result); //new Complex(n).Pow(this.Sub(1)).Mul(Math.exp(-n)).Mul(dx).Sum(result);
+                const a = new Complex(0.5);
+                const c1 = Complex.Div(Complex.Div(Complex.Pow(Math.PI, 0.5), 2).Sub(1), Complex.Mul(2, (a.Sum(1)).Pow(Complex.Div(1, Math.PI))).Div(Math.PI).Sum(a.Sum(1).Div(Math.E)).Pow(a.Sub(1)).Sub(Complex.Mul(Complex.Sub(1, Complex.Div(1, Complex.Sum(Complex.Div(2, Math.PI), Complex.Div(1, Math.E)))),a.Sub(1))).Sub(1));
+                result = Complex.Mul(2, (z.Sum(1)).Pow(Complex.Div(1, Math.PI))).Div(Math.PI).Sum(z.Sum(1).Div(Math.E)).Pow(z.Sub(1)).Sub(Complex.Mul(Complex.Sub(1, Complex.Div(1, Complex.Sum(Complex.Div(2, Math.PI), Complex.Div(1, Math.E)))), z.Sub(1))).Sub(1).Mul(c1).Sum(1);
+                var n = this.Dround().Re;
+                for(let i = 0; i < n && i < 1000 && result.Abs() != Infinity && result.Abs() != NaN; i++) result = this.Sub(i).Mul(result);
+                for(let i = 0; i < -n && i < 1000 && result.Abs() != Infinity && result.Abs() != NaN; i++) result = result.Div(this.Sum(i+1));
+                return result;
+            } 
+            // static Fct(a) {
+            //     const dx = 0.001; var result = new Complex(0);
+            //     for(let n = dx; n <= 1; n += dx) result = Complex.Sub(0, Complex.Ln(n)).Pow(Complex.Sub(a, 1)).Mul(dx).Sum(result);
+            //     return result;
+            // }
+
+            static Tetr(a, b) { return new Complex(a).Tetr(b); }
+            Tetr(b) {
+                const d = 0.001; var result = new Complex(0); var z = new Complex(this.Re, this.Im).Sub(0);
+                b = new Complex(b);
+                //for(let n = d; n <= 1; n += d) result = Complex.Sub(0, Complex.Ln(n)).Pow(z).Mul(d).Sum(result); //new Complex(n).Pow(this.Sub(1)).Mul(Math.exp(-n)).Mul(dx).Sum(result);
+                var n = b.Sub(-1).Dround().Re;
+                
+                //result = b.Mod(1);
+                //result = b.Mod(1).Mul(Math.PI).Cos().Mul(-1).Sum(1).Div(2);
+                result = b.Mod(1).Pow(this.Ln().Pow(Complex.Div(1, z.Re)));
+                //result = b.Mod(1).Pow(this.Log(b.Mod(1).Sum(Complex.Pow(z, b.Mod(1).Sum(z)))));
+                //result = b.Mod(1).Pow(this.Ln().Pow(Complex.Sub(Math.E * 2, Complex.Pow(z.Re, b.Mod(1).Sum(1)))));
+                //result = z.Log(z).Mul(Complex.Sub(1, b.Mod(1))).Sum(z.Mul(b.Mod(1)));
+                for(let i = 0; i < n && i < 1000 && result.Abs() != Infinity && result.Abs() != NaN; i++) result = this.Sub(0).Pow(result);
+                for(let i = 0; i < -n && i < 1000 && result.Abs() != Infinity && result.Abs() != NaN; i++) result = result.Log(this.Sum(0));
+                return result; //y = Re(tetr(t; x+0.001) - tetr(t; x))/0.001
+            }
+        } //y = (cos(t)*x+sin(t)*2)^(cos(t)*2+sin(t)*x)
+
+        class Operation {
+            constructor(name, args, operations) {
+                this.name = name;
+                this.args = args;
+                this.variability = 3;
+                for(var j = 0; ((j < this.args.length) && (this.variability != 0)); j++) {
+                    const arg = args[j];
+                    if (arg[0] == 'r' && arg.length > 1) {
+                        var id = ""; for (let i = 1; i < arg.length; i++) id += String(arg[i]);
+                        const op = operations[Math.floor(id)];
+                        if(op.variability < this.variability) this.variability = op.variability;
+                    }
+                    else if (arg[0] == 'c' || arg[0] == 'y' || arg[0] == 'r' || arg[0] == 'θ') this.variability = 0;
+                    else if (arg[0] == 'x') { if(1 < this.variability) this.variability = 1; }
+                    else if (arg[0] == 't') if(2 < this.variability) this.variability = 2;
+                    //else if (arg[0] == 'p' || arg[0] == 'e' || arg[0] == 'i') if(2 < this.variability) this.variability = 2;
+                    //else if(2 < this.variability) this.variability = 2;
+                }
+                this.relevance = false;
+                this.value = new Complex(1);
+            }
+
+            
+        }
+
+        const textBox1 = document.getElementById('textBox1');
+        const button1 = document.getElementById('button1');
+        const richTextBox1 = document.getElementById('richTextBox1');
+
+        button1.addEventListener('click', () => {this.button1_Click();});
+
+        var CRe = -1, CIm = 0;
+        var dC = false;
+        var operations = [];
+        var Fvalue = "";
+
+        Fvalue = Recognition(String(richTextBox1.value));
+        Draw();
+
+        function Draw() {
+                operations.forEach(function(op) { if(op.variability <= 0) op.relevance = false; });
+                c = new Complex(1);
+                textBox1.value = Calculation(c); 
+        }
+
+        function Min(a,b) { return Math.abs(b)<Math.abs(a)?b:a; }
+        function Max(a,b) { return Math.abs(b)>Math.abs(a)?b:a; }
+        function button1_Click() {
+            operations = [];
+            Fvalue = Recognition(String(richTextBox1.value)); //console.log(operations);
+            Draw();
+        }
+        function Recognition(formula) {
+            formula = String(formula);
+            var multiexpression=false, And=false, Abs=false, equality=false, Sum=false, Sub=false, Mul=false, Div=false, Pow=false, Root=false, Fct=false, Mod=false;
+            {
+                var level = 0, formula1 = "";
+                for (var i = 0; i < formula.length; i++) if (formula[i] != ' ') {
+                    if (formula[i] == ',') formula1 += '.';
+                    else if (formula[i] == 'π') formula1 += 'p';
+                    else if (formula[i] == '−') formula1 += '-';
+                    else if (formula[i] == '–') formula1 += '-';
+                    else if (formula[i] == '—') formula1 += '-';
+                    else if (formula[i] == ':') formula1 += '/';
+                    else if (formula[i] == '÷') formula1 += '/';
+                    else if (formula[i] == '×') formula1 += '*';
+                    else if (formula[i] == '≤') formula1 += '<';
+                    else if (formula[i] == '≥') formula1 += '>';
+                    else if (formula[i] == '∧') formula1 += '&';
+                    else if (formula[i] == '≡') formula1 += '=';
+                    else if (formula[i] == '↔') formula1 += '=';
+                    else if (formula[i] == '⇔') formula1 += '=';
+                    else if (formula[i] == '[') formula1 += "round(";
+                    else if (formula[i] == '⌊') formula1 += "Dround(";
+                    else if (formula[i] == '⌈') formula1 += "Uround(";
+                    else if (formula[i] == ']') formula1 += ')';
+                    else if (formula[i] == '⌋') formula1 += ')';
+                    else if (formula[i] == '⌉') formula1 += ')';
+                    else if (formula[i] == '⋮') formula1 += '%';
+
+                    else formula1 += String(formula[i]);
+                }
+                formula = formula1;
+                for (var i = 0; i < formula.length; i++) {
+                    if (formula[i] == '(') level++;
+                    else if(formula[i] == ')') level--;
+                    if(formula[i]=='\n') multiexpression = true;
+                    if(level <= 0) {
+                        if(['=', '>', '<'].includes(formula[i])) equality = true;
+                        if(!Sub && formula[i] == '+') Sum = true;
+                        if(!Sum && formula[i] == '-') Sub = true;
+                        if(!Div && formula[i] == '*') Mul = true;
+                        if(!Mul && formula[i] == '/') Div = true;
+                        if(formula[i] == '%') Mod = true;
+                        if(formula[i] == '^') Pow = true;
+                        if(formula[i] == '√') Root = true;
+                        if(formula[i] == '!') Fct = true;
+                        if(formula[i] == '|') Abs = true;
+                        if(formula[i] == '&') And = true;
+                    }
+                }
+            }
+
+            if (multiexpression) {
+                formula1 = "Mex(";
+                for (var i = 0; i < formula.length; i++) {
+                    if (formula[i] != '\n') formula1 += String(formula[i]);
+                    else formula1 += ";";
+                }
+                formula1 += ")";
+                formula = formula1;
+            } else if (Abs) {
+                var Open = false, level = 0, formula1 = "(";
+                for (var i = 0; i < formula.length; i++) {
+                    if (formula[i] == '(') level++;
+                    else if (formula[i] == ')') level--;
+                    if (level > 0 || formula[i] != '|') formula1 += String(formula[i]);
+                    else if (formula[i] == '|') {
+                        if (!Open) formula1 += "Abs(";
+                        else formula1 += ")";
+                        Open = !Open;
+                    }
+                }
+                formula1 += ")";
+                formula = formula1;
+            } else if (And) {
+                var level = 0, formula1 = "And(";
+                for (var i = 0; i < formula.length; i++) {
+                    if (formula[i] == '(') level++;
+                    else if (formula[i] == ')') level--;
+                    if (level > 0 || formula[i] != '&') formula1 += String(formula[i]);
+                    else formula1 += ";";
+                }
+                formula1 += ")";
+                formula = formula1;
+            } else if (equality) {
+                //bool larger = false;
+                //bool less = false;
+                var level = 0, formula1 = "Max(", args = [], types = "", arg = "";
+                for (var i = 0; i < formula.length; i++) {
+                    if (formula[i] == '(') level++;
+                    else if (formula[i] == ')') level--;
+                    if (level >= 0) {
+                        if (level > 0 || formula[i] != '=' && formula[i] != '>' && formula[i] != '<') arg += String(formula[i]);
+                        else if (formula[i] == '=' || formula[i] == '>' || formula[i] == '<') {
+                            //if (formula[i] == '>') larger = true;
+                            //if (formula[i] == '<') less = true;
+                            //formula1 += ";";
+                            types += String(formula[i]);
+                            args.push(arg);
+                            arg = "";
+                        }
+                    }
+                }
+                args.push(arg);
+                for (var i = 0; i < types.length; i++) {
+                    if (types[i] == '=') formula1 += "Eq(" + args[i] + ";" + args[i + 1] + ")";
+                    if (types[i] == '>') formula1 += "Lar(" + args[i] + ";" + args[i + 1] + ")";
+                    if (types[i] == '<') formula1 += "Les(" + args[i] + ";" + args[i + 1] + ")";
+                    if (i + 1 < types.length) formula1 += ";";
+                }
+                formula1 += ")";
+                formula = formula1;
+            } else if (Sum || Sub) {
+                var formula1 = ""; if (Sum) formula1 = "Sum("; if (Sub) formula1 = "Sub(";
+                var level = 0, one = true;
+                for (var i = 0; i < formula.length; i++) {
+                    if (formula[i] == '(') level++;
+                    else if (formula[i] == ')') level--;
+                    if (level > 0 || formula[i] != '+' && formula[i] != '-') formula1 += String(formula[i]);
+                    else if (one) { formula1 += ";"; one = false; }
+                    else {
+                        if (formula[i] == '+') formula1 = "Sum(" + formula1 + ");";
+                        if (formula[i] == '-') formula1 = "Sub(" + formula1 + ");";
+                    }
+                }
+                formula1 += ")";
+                formula = formula1;
+            } else if (Mul || Div) {
+                var formula1 = ""; if (Mul) formula1 = "Mul("; if (Div) formula1 = "Div(";
+                var level = 0, one = true;
+                for (var i = 0; i < formula.length; i++) {
+                    if (formula[i] == '(') level++;
+                    else if (formula[i] == ')') level--;
+                    if (level > 0 || formula[i] != '*' && formula[i] != '/') formula1 += formula[i];
+                    else if (one) { formula1 += ";"; one = false; }
+                    else {
+                        if (formula[i] == '*') formula1 = "Mul(" + formula1 + ");";
+                        if (formula[i] == '/') formula1 = "Div(" + formula1 + ");";
+                    }
+                }
+                formula1 += ")";
+                formula = formula1;
+            } else if (Mod) {
+                var level = 0, formula1 = "", one = true;
+                for (var i = 0; i < formula.length; i++) {
+                    if (formula[i] == '(') level++;
+                    else if (formula[i] == ')') level--;
+                    if (level > 0 || !one || !['%', 'g', 'G'].includes(formula[i])) formula1 += formula[i];
+                    else if (i > 0 && formula[i] == '%' && (formula[i-1] == 'g' || formula[i-1] == 'G')) { formula1 = "Gmod(" + formula1 + ";"; one = false; }
+                    else if (formula[i] == '%') { formula1 = "Mod(" + formula1 + ";"; one = false; }
+                }
+                formula1 += ")";
+                formula = formula1;
+            } else if (Pow) {
+                var level = 0, formula1 = "", one = true;
+                for (var i = 0; i < formula.length; i++) {
+                    if (formula[i] == '(') level++;
+                    else if (formula[i] == ')') level--;
+                    if (level > 0 || !one || formula[i] != '^') formula1 += formula[i];
+                    else if (formula[i] == '^') { formula1 = "Pow(" + formula1 + ";"; one = false; }
+                }
+                formula1 += ")";
+                formula = formula1;
+            } else if (Root) {
+                var level = 0, formula1 = "", one = true;
+                for (var i = 0; i < formula.length; i++) {
+                    if (formula[i] == '(') level++;
+                    else if (formula[i] == ')') level--;
+                    if (level > 0 || !one || formula[i] != '√') formula1 += formula[i];
+                    else if (formula[i] == '√') { formula1 += "Sqrt("; one = false; }
+                }
+                formula1 += ")";
+                formula = formula1;
+            } else if (Fct) {
+                var level = 0, formula1 = "", one = true;
+                for (var i = 0; i < formula.length; i++) {
+                    if (formula[i] == '(') level++;
+                    else if (formula[i] == ')') level--;
+                    if (level > 0 || !one || formula[i] != '!') formula1 += formula[i];
+                    else if (formula[i] == '!') { formula1 = "Mul(Fct(" + formula1 + ");"; one = false; }
+                }
+                formula1 += ")";
+                formula = formula1;
+            }
+
+            while (formula != "") {
+                var i = 0, operation = "";
+                while (i < formula.length && formula[i] != '(') operation += String(formula[i++]);
+                if (i >= formula.length) break;
+                var level = 1, arguments = "";
+                i++;
+                while (i < formula.length && level > 0) {
+                    if (formula[i] == '(') level++;
+                    else if (formula[i] == ')') level--;
+                    if (level > 0) arguments += String(formula[i++]);
+                }
+                if (i >= formula.length || arguments == "") break;
+                args = [];
+                {
+                    var arg = "", level = 0;
+                    for (var j = 0; j < arguments.length; j++) {
+                        if (arguments[j] == '(') level++;
+                        else if (arguments[j] == ')') level--;
+                        if (level >= 0) {
+                            if (level > 0 || arguments[j] != ';') arg += String(arguments[j]);
+                            else {
+                                args.push(arg);
+                                arg = "";
+                            }
+                        }
+                    }
+                    args.push(arg);
+                }
+                var args1 = [];
+                for (var j = 0; j < args.length; j++) args1.push(String(this.Recognition(args[j]))); //console.log(args1);
+                args = args1;
+                if (operation == "Sum" || operation == "Sub") for (var j = 0; j < args.length; j++) if (args[j] == "") args[j] = "0";
+                {
+                    var j = 0
+                    for (; j < operations.length; j++) if (operations[j].name == operation && operations[j].args == args) break;
+                    if (j >= operations.length) operations.push(new Operation(operation, args, operations));
+                    var formula1 = "r" + String(j);
+                    i++;
+                    while (i < formula.length) formula1 += String(formula[i++]);
+                    formula = formula1;
+                }
+            }
+            
+            return String(formula); 
+        }
+
+        function CalculationValue(value) {
+            value = String(value);
+            if (value == "") return new Complex(1);
+            if (value[0] == 'r' && value.length > 1) {
+                var id = ""; for (var i = 1; i < value.length; i++) id += String(value[i]);
+                const op = operations[Math.floor(id)];
+                if(op.relevance) return op.value;
+                sargs = op.args;
+                var args2 = [];
+                args2.length = 0;
+                sargs.forEach(function(arg) { args2.push(CalculationValue(arg)); });
+                var args = args2; //console.log(args);
+
+                if (op.name == "") op.value = new Complex(args[0]);
+                else if (op.name == "Eq") {
+                    op.value = new Complex(args[0].Sub(args[1]).Abs());
+                }
+                else if (op.name == "Lar") { //if (larger) formula1 = "Div(Sub(" + formula1 + ";Abs(" + formula1 + "));2)";
+                    var result = args[0].Sub(args[1]).Re;
+                    if (result > 0) result = 0;
+                    op.value = new Complex(Math.abs(result));
+                }
+                else if (op.name == "Les") { //if (less) formula1 = "Div(Sum(" + formula1 + ";Abs(" + formula1 + "));2)";
+                    var result = args[0].Sub(args[1]).Re;
+                    if (result < 0) result = 0;
+                    op.value = new Complex(Math.abs(result));
+                }
+                else if (op.name == "Mex") {
+                    var result = args[0].Abs();
+                    for (var i = 1; i < args.length; i++) if ((args[i].Abs() < result || !(args[i].Abs() > result)) && (args[i].Abs() >= 0 || args[i].Abs() <= 0)) result = args[i].Abs();
+                    op.value = new Complex(result);
+                }
+                else if (op.name == "And") {
+                    var result = args[0].Abs();
+                    for (var i = 1; i < args.length; i++) if ((args[i].Abs() > result || !(args[i].Abs() < result)) && (args[i].Abs() >= 0 || args[i].Abs() <= 0)) result = args[i].Abs();
+                    op.value = new Complex(result);
+                }
+                else if (op.name == "Complex") op.value = new Complex(args[0].Re, args[1].Re);
+                else if (op.name == "Re") op.value = new Complex(args[0].Re);
+                else if (op.name == "Im") op.value = new Complex(args[0].Im);
+                else if (op.name == "Min" || op.name == "min") { //if (Math.Abs(b) < Math.Abs(a) || !(Math.Abs(b) > Math.Abs(a)) && (b >= 0 || b <= 0)) a = b;
+                    var result = args[0].Re;
+                    for (var i = 1; i < args.length; i++) if ((args[i].Re < result || !(args[i].Re > result)) && (args[i].Re >= 0 || args[i].Re <= 0)) result = args[i].Re;
+                    op.value = new Complex(result);
+                }
+                else if (op.name == "Max" || op.name == "max") {
+                    var result = args[0].Re;
+                    for (var i = 1; i < args.length; i++) if ((args[i].Re > result || !(args[i].Re < result)) && (args[i].Re >= 0 || args[i].Re <= 0)) result = args[i].Re;
+                    op.value = new Complex(result);
+                }
+                else if (op.name == "Round" || op.name == "round") op.value = args[0].Round();
+                else if (op.name == "Uround" || op.name == "uround") op.value = args[0].Uround();
+                else if (op.name == "Dround" || op.name == "dround") op.value = args[0].Dround();
+                else if (op.name == "Abs" || op.name == "abs") op.value = new Complex(args[0].Abs());
+                else if (["Sign", "sign", "Sgn", "sgn"].includes(op.name)) op.value = args[0].Sign();
+                else if (op.name == "Conj" || op.name == "conj") op.value = args[0].Conj();
+                else if (op.name == "Sum" || op.name == "sum") {
+                    var result = new Complex(args[0]);
+                    for (var i = 1; i < args.length; i++) result = result.Sum(args[i]);
+                    op.value = result;
+                }
+                else if (op.name == "Sub" || op.name == "sub") op.value = args[0].Sub(args[1]);
+                else if (op.name == "Mul" || op.name == "mul") {
+                    var result = new Complex(args[0]);
+                    for (var i = 1; i < args.length; i++) result = result.Mul(args[i]);
+                    op.value = result;
+                }
+                else if (op.name == "Div" || op.name == "div") op.value = args[0].Div(args[1]);
+                else if (op.name == "Mod" || op.name == "mod") op.value = args[0].Mod(args[1]);
+                else if (op.name == "Gmod" || op.name == "gmod") op.value = args[0].Gmod(args[1]);
+                else if (["Lcm", "lcm", "НОК", "нок"].includes(op.name)) {
+                    var result = new Complex(args[0]);
+                    for (var i = 1; i < args.length; i++) result = result.Lcm(args[i]);
+                    op.value = result;
+                }
+                else if (["Gcd", "gcd", "НОД", "нод"].includes(op.name)) {
+                    var result = new Complex(args[0]);
+                    for (var i = 1; i < args.length; i++) result = result.Gcd(args[i]);
+                    op.value = result;
+                }
+                else if (["Arg", "arg", "Angle", "angle"].includes(op.name)) op.value = new Complex(args[0].Arg()); 
+                else if (["Drct", "drct", "Expi", "expi"].includes(op.name)) op.value = args[0].Drct();
+                else if (op.name == "Exp" || op.name == "exp") { if(args.length > 1) op.value = args[0].Exp(args[1]); else op.value = Complex.Pow(Math.E, args[0]); }
+                else if (op.name == "Pow" || op.name == "pow") op.value = args[0].Pow(args[1]);
+                else if (op.name == "Sqrt" || op.name == "sqrt") op.value = args[0].Pow(0.5);
+                else if (op.name == "Root" || op.name == "root") { if(args.length > 1) op.value = args[0].Pow(new Complex(1).Div(args[1])); else op.value = args[0].Pow(0.5); }
+                else if (op.name == "Ln" || op.name == "ln") op.value = args[0].Ln();
+                else if (op.name == "Lg" || op.name == "lg") op.value = args[0].Log(10);
+                else if (op.name == "Log" || op.name == "log") { if(args.length > 1) op.value = args[0].Log(args[1]); else op.value = args[0].Log(10);}
+                else if (op.name == "Sin" || op.name == "sin") op.value = args[0].Sin();
+                else if (op.name == "Cos" || op.name == "cos") op.value = args[0].Cos();
+                else if (["Tan", "tan", "Tg", "tg"].includes(op.name)) op.value = args[0].Tan();
+                else if (op.name == "Ctg" || op.name == "ctg") op.value = new Complex(1).Div(args[0].Tan());
+                else if (op.name == "Sec" || op.name == "sec") op.value = new Complex(1).Div(args[0].Cos());
+                else if (["Csc", "csc", "Cosec", "cosec"].includes(op.name)) op.value = new Complex(1).Div(args[0].Sin());
+                else if (["Asin", "asin", "Arcsin", "arcsin"].includes(op.name)) op.value = args[0].Asin();
+                else if (["Acos", "acos", "Arccos", "arccos"].includes(op.name)) op.value = args[0].Acos();
+                else if (["Atan", "atan", "Atg", "atg", "Arctan", "arctan", "Arctg", "arctg"].includes(op.name)) op.value = args[0].Atan();
+                else if (["Actg", "actg", "Arcctg", "arcctg"].includes(op.name)) op.value = new Complex(1).Div(args[0]).Atan();
+                else if (["Asec", "asec", "Arcsec", "arcsec"].includes(op.name)) op.value = new Complex(1).Div(args[0]).Acos();
+                else if (["Acsc", "acsc", "Acosec", "acosec", "Arccsc", "arccsc", "Arccosec", "arccosec"].includes(op.name)) op.value = new Complex(1).Div(args[0]).Asin();
+                else if (["Sinh", "sinh", "Sh", "sh"].includes(op.name)) op.value = args[0].Sh();
+                else if (["Cosh", "cosh", "Ch", "ch"].includes(op.name)) op.value = args[0].Ch();
+                else if (["Tanh", "tanh", "Tgh", "tgh", "Th", "th"].includes(op.name)) op.value = args[0].Th();
+                else if (["Ctgh", "ctgh", "Cth", "cth"].includes(op.name)) op.value = new Complex(1).Div(args[0].Th());
+                else if (op.name == "Sech" || op.name == "sech") op.value = new Complex(1).Div(args[0].Ch());
+                else if (["Csch", "csch", "Cosech", "cosech"].includes(op.name)) op.value = new Complex(1).Div(args[0].Sh());
+                else if (["Asinh", "asinh", "Arcsinh", "arcsinh", "Ash", "ash", "Arcsh", "arcsh", "Arsh", "arsh"].includes(op.name)) op.value = args[0].Ash();
+                else if (["Acosh", "acosh", "Arccosh", "arccosh", "Ach", "ach", "Arcch", "arcch", "Arch", "arch"].includes(op.name)) op.value = args[0].Ach();
+                else if (["Atanh", "atanh", "Atgh", "atgh", "Ath", "ath", "Arctanh", "arctanh", "Arctgh", "arctgh", "Arth", "arth"].includes(op.name)) op.value = args[0].Ath();
+                else if (["Actgh", "actgh", "Arcctgh", "arcctgh", "Arctgh", "arctgh", "Arcth", "arcth", "Acth", "acth"].includes(op.name)) op.value = new Complex(1).Div(args[0]).Ath();
+                else if (["Asech", "asech", "Arcsech", "arcsech", "Arsech", "arsech"].includes(op.name)) op.value = new Complex(1).Div(args[0]).Ach();
+                else if (["Acsch", "acsch", "Acosech", "acosech", "Arccsch", "arccsch", "Arccosech", "arccosech", "Arcsch", "arcsch", "Arcosech", "arcosech"].includes(op.name)) op.value = new Complex(1).Div(args[0]).Ash();
+                else if (op.name == "Fct" || op.name == "fct") op.value = args[0].Fct();
+                else if (op.name == "Tetr" || op.name == "tetr") op.value = args[0].Tetr(args[1]);
+                //Def, Itg
+
+                op.relevance = true;
+                return op.value;
+            }
+            else if (value[0] == 'c') return c;
+            else if (value[0] == 'x') return new Complex(c.Re);
+            else if (value[0] == 'y') return new Complex(c.Im);
+            else if (value[0] == 't') return new Complex(t);
+            else if (value[0] == 'p') return new Complex(Math.PI);
+            else if (value[0] == 'e') return new Complex(Math.E);
+            else if (value[0] == 'i') return new Complex(0, 1);
+            else if (value[0] == 'r') return new Complex(c.Abs());
+            else if (value[0] == 'θ') return new Complex(c.Arg());
+
+            else return new Complex(parseFloat(value));
+        }
+
+        function Calculation(c) {
+            var i = 1;
+            try {
+                result = CalculationValue(Fvalue);
+                i = result.Abs();
+            } catch { }
+            if (i == 0) return '0';
+            else if (i == Infinity) return '∞';
+            else {
+                i = Math.abs(i);
+                i = Math.log(i,2);
+                
+                if (i >= 0 || i <= 0) try {
+                    if(result.Re == 0 && result.Im != 0) return result.Im + "i";
+                    if(result.Im == 0) return String(result.Re);
+                    if(result.Re != 0 && result.Im > 0) return result.Re + " + " + result.Im + "i";
+                    if(result.Re != 0 && result.Im < 0) return result.Re + " - " + (-result.Im) + "i";
+                    //return `rgb(${r}, ${g}, ${b})`;
+                }
+                catch { return 'Ошибка!'; }
+                else { return 'Ошибка!'; }
+            }
+        }
+    </script>
+</body>
+</html>

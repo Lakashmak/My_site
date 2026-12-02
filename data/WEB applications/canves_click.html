@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обработка нажатий на Canvas</title>
+    <style>
+        canvas {
+            border: 1px solid black;
+            display: block;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Нажмите на Canvas</h1>
+    <canvas id="myCanvas" width="400" height="400"></canvas>
+    <div id="info" style="text-align: center; margin-top: 20px;"></div>
+
+    <script>
+    	const canvas = document.getElementById('myCanvas');
+		const ctx = canvas.getContext('2d');
+		const infoDiv = document.getElementById('info');
+
+		// Функция для обработки нажатия на Canvas
+		canvas.addEventListener('mousedown', (event) => {
+    	const rect = canvas.getBoundingClientRect(); // Получаем размеры канваса
+    	const x = event.clientX - rect.left; // Вычисляем координату X
+    	const y = event.clientY - rect.top; // Вычисляем координату Y
+
+    	let button;
+    	switch (event.button) {
+     	    case 0:
+    	        button = 'Левая кнопка';
+   	            break;
+            case 1:
+                button = 'Средняя кнопка';
+                break;
+            case 2:
+                button = 'Правая кнопка';
+                break;
+            default:
+                button = 'Неизвестная кнопка';
+                break;
+        }
+
+        // Обновляем информацию о нажатии
+        infoDiv.innerHTML = `Нажата ${button} мыши в точке (${x.toFixed(2)}, ${y.toFixed(2)})`;
+});
+
+		// Отрисовка начального состояния канваса
+		function draw() {
+    	ctx.clearRect(0, 0, canvas.width, canvas.height); // Очистка канваса
+		}
+
+		// Первоначальная отрисовка
+		draw();
+
+    </script>
+</body>
+</html>

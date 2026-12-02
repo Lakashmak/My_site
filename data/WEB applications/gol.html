@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Игра Жизнь на Canvas</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden; /* Убираем прокрутку страницы */
+        }
+        canvas {
+            display: block;
+            background-color: white; /* Цвет фона канваса */
+        }
+    </style>
+</head>
+<body>
+    <canvas id="myCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('myCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Устанавливаем размеры канваса
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            clearCanvas();
+        }
+
+        // Очистка канваса (всё белое)
+        function clearCanvas() {
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Функция для получения состояния пикселя (живой или мёртвый)
+        function getPixelState(imageData, x, y) {
+            const index = (y * imageData.width + x) * 4; // Индекс пикселя в массиве данных
+            const r = imageData.data[index]; // Красный канал
+            const g = imageData.data[index + 1]; // Зелёный канал
+            const b = imageData.data[index + 2]; // Синий канал
+
+            // Если пиксель чёрный (r=0, g=0, b=0), то клетка жива
+            return r === 0 && g === 0 && b === 0 ? 1 : 0;
+        }
+
+        // Функция для подсчёта соседей
+        function countNeighbors(imageData, x, y) {
+            let count = 0;
+
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    if (dx === 0 && dy === 0) continue; // Пропускаем саму клетку
+
+                    const nx = x + dx;
+                    const ny = y + dy;
+
+                    // Проверяем границы
+                    if (nx >= 0 && nx < imageData.width && ny >= 0 && ny < imageData.height) {
+                        count += getPixelState(imageData, nx, ny);
+                    }
+                }
+            }
+
+            return count;
+        }
+
+        // Функция для обновления состояния клеток
+        function updateGrid() {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height); // Получаем данные всех пикселей
+            const newImageData = ctx.createImageData(imageData); // Создаём копию данных для обновления
+
+            for (let y = 0; y < imageData.height; y++) {
+                for (let x = 0; x < imageData.width; x++) {
+                    const state = getPixelState(imageData, x, y);
+                    const neighbors = countNeighbors(imageData, x, y);
+
+                    let newState;
+
+                    // Применяем правила игры "Жизнь"
+                    if (state === 1 && (neighbors === 2 || neighbors === 3)) {
+                        newState = 1; // Клетка остаётся живой
+                    } else if (state === 0 && neighbors === 3) {
+                        newState = 1; // Клетка оживает
+                    } else {
+                        newState = 0; // Клетка умирает
+                    }
+
+                    // Устанавливаем новый цвет пикселя
+                    const index = (y * newImageData.width + x) * 4;
+                    newImageData.data[index] = newState === 1 ? 0 : 255;     // Красный канал
+                    newImageData.data[index + 1] = newState === 1 ? 0 : 255; // Зелёный канал
+                    newImageData.data[index + 2] = newState === 1 ? 0 : 255; // Синий канал
+                    newImageData.data[index + 3] = 255;                      // Альфа-канал (непрозрачность)
+                }
+            }
+
+            ctx.putImageData(newImageData, 0, 0); // Обновляем канвас новыми данными
+        }
+
+        // Функция для рисования клетки при клике или касании
+        function drawCell(event) {
+            const rect = canvas.getBoundingClientRect();
+            const x = Math.floor(event.clientX - rect.left);
+            const y = Math.floor(event.clientY - rect.top);
+
+            ctx.fillStyle = 'black';
+            ctx.fillRect(x, y, 1, 1); // Рисуем чёрный пиксель
+        }
+
+        // Запуск игры с интервалом обновления
+        function startGame() {
+            setInterval(updateGrid, 100); // Обновляем сетку каждые 100 мс
+        }
+
+        // Обработчики событий для рисования клеток
+        canvas.addEventListener('mousedown', drawCell);
+        canvas.addEventListener('mousemove', (event) => {
+            if (event.buttons === 1) drawCell(event); // Рисуем только при нажатой левой кнопке мыши
+        });
+
+        canvas.addEventListener('touchstart', drawCell);
+        canvas.addEventListener('touchmove', (event) => {
+            event.preventDefault(); // Предотвращаем прокрутку страницы при касании
+            const touch = event.touches[0];
+            drawCell({ clientX: touch.clientX, clientY: touch.clientY });
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        resizeCanvas(); // Устанавливаем размеры канваса при загрузке страницы
+        startGame();    // Запускаем игру "Жизнь"
+    </script>
+</body>
+</html>

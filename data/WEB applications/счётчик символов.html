@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Подсчёт символов с сортировкой</title>
+</head>
+<body>
+
+  <h2>Введите текст:</h2>
+  <textarea id="textBox1" rows="6" cols="40" placeholder="Введите любой текст здесь..."></textarea><br>
+
+  <button id="countButton">Подсчитать символы</button>
+
+  <h3>Результат (от большего к меньшему):</h3>
+  <div id="label1" style="white-space: pre-wrap; font-family: monospace;"></div>
+
+  <script>
+    document.getElementById('countButton').addEventListener('click', function () {
+      var str = document.getElementById('textBox1').value;
+      var symbols = [];
+      for (let i = 0; i < str.length; i++) {
+        let presence = false;
+        let j = 0;
+        for (; j < symbols.length && !presence; j++) {
+          if (str[i] === symbols[j][0]) presence = true;
+        }
+        if (presence) {
+          symbols[j - 1][1]++;
+        } else {
+          symbols.push([str[i], 1]);
+        }
+      }
+
+      // Сортируем массив по количеству символов от большего к меньшему
+      symbols.sort(function(a, b) {
+        return b[1] - a[1];
+      });
+
+      var result = "";
+      for (let i = 0; i < symbols.length; i++) {
+        result += symbols[i][0] + ": " + symbols[i][1] + "    ";
+      }
+      document.getElementById('label1').textContent = result;
+    });
+  </script>
+
+</body>
+</html>
