@@ -3,9 +3,11 @@ const androidLinks = document.getElementById("androidLinks");
 const windowsLinks = document.getElementById("windowsLinks");
 
 var programs;
+var platforms;
 
 fetch('data/db.json').then(r => r.json()).then(data => {
 	programs = data.programs;
+	platforms = data.platforms;
 	main();
 });
 
@@ -15,23 +17,30 @@ function main() {
 	var winProgs = [];
 	var lastProgs = [];
 	
+	programs.sort((a, b) => new Date(b.date) - new Date(a.date)); //сортировка программ по дате и статусу
+	programs.sort((a, b) => a.status - b.status);
+	
 	programs.forEach(p => {
-		if(p.posted && p.exception === null) {
-			if(p.platform === "WEB") webProgs.push(p);
-			if(p.platform === "Android") androProgs.push(p);
-			if(p.platform === "Windows") winProgs.push(p);
-		} else if(p.posted) lastProgs.push(p);
+		if(p.link != null && p.exception === null) { //p.posted
+			if(p.platform.includes(2)) webProgs.push(p);
+			if(p.platform.includes(3)) androProgs.push(p);
+			if(p.platform.includes(1)) winProgs.push(p);
+		} else if(p.link != null) lastProgs.push(p);
 	});
 	
 	lastProgs.forEach(p => {
-		if(p.platform === "WEB") webProgs.push(p);
-		if(p.platform === "Android") androProgs.push(p);
-		if(p.platform === "Windows") winProgs.push(p);
+		if(p.platform.includes(2)) webProgs.push(p);
+		if(p.platform.includes(3)) androProgs.push(p);
+		if(p.platform.includes(1)) winProgs.push(p);
 	});
 	
 	webLinks.innerHTML = get_html(webProgs);
 	androidLinks.innerHTML = get_html(androProgs);
 	windowsLinks.innerHTML = get_html(winProgs);
+	
+	const nav = document.querySelector('nav');
+	let width = window.innerWidth;
+	nav.style.width = width + 'px';
 }
 
 function get_html(progs) {

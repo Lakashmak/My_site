@@ -80,6 +80,10 @@
 	padding-top: 15px;
 }
 
+.name {
+	text-align: center;
+}
+
 .category {
 	width: 100vw;
 	display: flex;

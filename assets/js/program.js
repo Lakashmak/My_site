@@ -5,11 +5,13 @@ const content = document.getElementById("content");
 var programs;
 var statuses;
 var languages;
+var platforms;
 
 fetch('data/db.json').then(r => r.json()).then(data => {
 	programs = data.programs;
 	statuses = data.statuses;
 	languages = data.languages;
+	platforms = data.platforms;
 	main();
 });
 
@@ -34,16 +36,16 @@ function main() {
 		html += `        <div>`;
 		html += `            <p>создано: ${get_date(p.date)}</p>`;
 		html += `            <p>язык: ${get_language(p.language)}</p>`;
-		if(p.platform != "WEB")
-		    html += `        <p>платформа: ${p.platform}</p>`;
+		if(!p.platform.includes(2))
+		    html += `        <p>платформа: ${get_platform(p.platform)}</p>`;
 		else
 			html += `        <p>тип: браузерное приложение</p>`;
-		if(p.platform != "WEB")
+		if(!p.platform.includes(2))
 		    html += `        <p>тип: ${get_type(p.type)}</p>`;
 		html += `            <p>категория: ${get_status(p.status)}</p>`;
 		if(p.exception)
 		    html += `        <p>(${p.exception})</p>`;
-		if(p.platform == "WEB") { 
+		if(p.platform.includes(2)) { 
 			if(p.link)
 				html += `    <a href="${p.link}">запустить</a><br>`;
 		} else if(p.link)
@@ -92,6 +94,15 @@ function get_language(ids) {
 		}*/
 		if(i != 0) str += ", ";
 		if(ids[i]-1 < languages.length) str += languages[ids[i]-1].name;
+	}
+	return str;
+}
+
+function get_platform(ids) {
+	var str = "";
+	for(let i = 0; i < ids.length; i++) {
+		if(i != 0) str += ", ";
+		if(ids[i]-1 < platforms.length) str += platforms[ids[i]-1].name;
 	}
 	return str;
 }

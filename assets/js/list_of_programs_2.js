@@ -10,22 +10,26 @@ textBox1.addEventListener("keydown", (e) => { if(e.key === "Enter") this.search(
 var programs; //список программ из БД
 var statuses; //список статусов из БД
 var languages; //список языков программирования из БД
+var platforms;
 var filters = []; //массив элементов категорий фильтрации
 var langChecks = []; //массив элементов выбора языков
 var statChecks = []; //массив элементов выбора статусов
+var platChecks = [];
 var fLanguages = []; //список выбранных языков программирования
 var fStatuses = []; //список выбранных статусов
+var fPlatforms = [];
 
 fetch('data/db.json').then(r => r.json()).then(data => { //загрузка данных из БД
 	programs = data.programs;
 	statuses = data.statuses;
 	languages = data.languages;
+	platforms = data.platforms;
 	create_elements(); //создание элементов фильтрации
 	main();
 });
 
 function create_elements() { //создание элементов фильтрации
-	const names = [["язык", "langChecks"], ["категория", "statChecks"]]; //список категорий которые нужно создать: [<видимое имя>; <id области вставки вариантов>]
+	const names = [["язык", "langChecks"], ["категория", "statChecks"], ["платформа", "platChecks"]]; //список категорий которые нужно создать: [<видимое имя>; <id области вставки вариантов>]
 	let id = 2; //счётчик нумерации реальных id HTML элементов
 	
 	for(let i = 0; i < names.length; i++) { //создание элементов категорий
@@ -96,6 +100,24 @@ function create_elements() { //создание элементов фильтр�
 		id++;
 	});
 	
+	platforms.forEach(p => { //создание элементов выбора платформы
+		var checkBox = document.createElement('input'); //создание чекбокса
+		checkBox.type = "checkbox";
+		checkBox.id = "checkBox" + id;
+		//checkBox.hidden = true;
+		
+		var label = document.createElement('label'); //создание подписи чекбокса
+		label.htmlFor = checkBox.id;
+		label.className = "check";
+		label.textContent = p.name;
+		
+		checkBox.addEventListener('change', () => { console.log('changed', checkBox.id, checkBox.checked); this.checkBox_Click(checkBox, "plat", p.id); }); //добавление события нажатия на чекбокс
+		
+		platChecks.push([checkBox, label]); //добавление в массив
+		
+		id++;
+	});
+	
 	//добавление вариантов в категории:
 	langChecks.forEach(f => {
 		const box = document.createElement("div");
@@ -115,6 +137,16 @@ function create_elements() { //создание элементов фильтр�
 		box.appendChild(f[1]); //добавление label с названием варианта
 		
 		filters[1][2].appendChild(box);
+	});
+	
+	platChecks.forEach(f => {
+		const box = document.createElement("div");
+		box.className = "checkBox";
+		
+		box.appendChild(f[0]); //добавление checkBox варианта
+		box.appendChild(f[1]); //добавление label с названием варианта
+		
+		filters[2][2].appendChild(box);
 	});
 }
 
@@ -210,10 +242,12 @@ function checkBox_Click(e, fType, id) { //нажатие на чекбокс
 		//textBox1.value += id;
 		if(fType == "lang") fLanguages.push(id);
 		if(fType == "stat") fStatuses.push(id);
+		if(fType == "plat") fPlatforms.push(id);
 		
 	} else { //удаление id вариатна из списка выбранных
 		if(fType == "lang") fLanguages = fLanguages.filter(x => x !== id);
-		if(fType == "stat") fStatuses = fStatuses.filter(x => x !== id);;
+		if(fType == "stat") fStatuses = fStatuses.filter(x => x !== id);
+		if(fType == "plat") fPlatforms = fPlatforms.filter(x => x !== id);
 		
 	}
 	
@@ -223,7 +257,7 @@ function checkBox_Click(e, fType, id) { //нажатие на чекбокс
 function search() { //алгоритм поиска
 	content.innerHTML = `<h1 class="name">Загрузка...</h1>`; //добавление заглушки на время обработки запроса
 	const request = textBox1.value; //текст запроса
-	if(request == "" && fLanguages.length == 0 && fStatuses.length == 0) { //если задан пустой запрос без фильтров
+	if(request == "" && fLanguages.length == 0 && fStatuses.length == 0 && fPlatforms.length == 0) { //если задан пустой запрос без фильтров
 		main();
 		return;
 	}
@@ -239,7 +273,7 @@ function search() { //алгоритм поиска
 	}
 	if(word != "") words.push(word); //аккуратное завершение алгоритма разбиения 
 	word = "";
-	if(words.length == 0 && fLanguages.length == 0 && fStatuses.length == 0) {
+	if(words.length == 0 && fLanguages.length == 0 && fStatuses.length == 0 && fPlatforms.length == 0) {
 		content.innerHTML = `<h1 class="name">Задан пустой запрос!</h1>`;
 		return;
 	} 
@@ -248,21 +282,25 @@ function search() { //алгоритм поиска
 	let quantity = 0; //общий счётчик найденых программ
 	
 	var progs = []; //список программ пропущенных через фильтры
-	if(fLanguages.length == 0 && fStatuses.length == 0) progs = programs; //если фильтров нет то берутся все программы
+	if(fLanguages.length == 0 && fStatuses.length == 0 && fPlatforms.length == 0) progs = programs; //если фильтров нет то берутся все программы
 	else {
 		let quantity1 = 0; //счётчик программ прошедших через фильтрацию
 		
 		for(let i = 0; i < programs.length; i++) {
 			const p = programs[i];
 			let match1 = false; if(fStatuses.length == 0) match1 = true; //совпадение по статусу
-			let match2 = false; //совпадение по языку программирования
+			let match2 = false; if(fLanguages.length == 0) match2 = true; //совпадение по языку программирования
+			let match3 = false; if(fPlatforms.length == 0) match3 = true; //!
 			for(let j = 0; j < fStatuses.length && !match1; j++) if(p.status === fStatuses[j]) match1 = true; //проверка на совпадение статуса
-			for(let j = 0; j < fLanguages.length && !match2 && match1; j++) for(let k = 0; k < p.language.length && !match2; k++) if(p.language[k] === fLanguages[j]) { //проверка на совпадение языка
+			for(let j = 0; j < fPlatforms.length && !match3 && match1; j++) for(let k = 0; k < p.platform.length && !match3; k++) if(p.platform[k] === fPlatforms[j]) { 
+				match3 = true;
+			}
+			for(let j = 0; j < fLanguages.length && !match2 && match1 && match3; j++) for(let k = 0; k < p.language.length && !match2; k++) if(p.language[k] === fLanguages[j]) { //проверка на совпадение языка
 				progs.push(p);
 				match2 = true;
 				quantity1++;
 			}
-			if(match1 == true && fLanguages.length == 0) { //если фильтр по языкам программирования отключён
+			if(match1 == true && match3 == true && fLanguages.length == 0) { //если фильтр по языкам программирования отключён
 				progs.push(p);
 				match2 = true;
 				quantity1++;
